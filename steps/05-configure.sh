@@ -46,6 +46,11 @@ mkdir -p "$BUILD"
     # does not understand that experimental relocation format.
     if [ "$OS" == "linux" ]; then
       echo "pdfium_use_crel = false"
+      # libyuv's SME objects require __arm_get_current_vg, which is missing
+      # from GCC 10's runtime. The musl toolchain disables SME below.
+      if [ "$TARGET_CPU" == "arm64" ] && [ "$TARGET_ENVIRONMENT" != "musl" ]; then
+        echo "libyuv_use_sme = false"
+      fi
     fi
 
     # A static archive is linked into the consumer's binary, which uses the
