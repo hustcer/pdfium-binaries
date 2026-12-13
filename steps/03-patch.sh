@@ -45,11 +45,16 @@ case "$OS" in
     ;;
 
   linux)
-    # Bullseye's libstdc++ lacks std::bit_cast. Older PDFium branches
-    # predate sign_cast and don't need this Clang fallback.
-    if [ "$BUILD_TYPE" == "static" ] && [ "$TARGET_ENVIRONMENT" != "musl" ] &&
-       grep -q 'std::bit_cast<' core/fxcrt/numerics/safe_conversions.h; then
-      apply_patch "$PATCHES/linux/bit_cast.patch"
+    # Only glibc static builds use Bullseye's libstdc++ 10. Older PDFium
+    # branches may predate either of these C++20 calls.
+    if [ "$BUILD_TYPE" == "static" ] && [ "$TARGET_ENVIRONMENT" != "musl" ]; then
+      if grep -q 'std::bit_cast<' core/fxcrt/numerics/safe_conversions.h; then
+        apply_patch "$PATCHES/linux/bit_cast.patch"
+      fi
+      # Clang can't expand libstdc++ 10's index pack for 65,536 entries.
+      if grep -q 'kTextLayoutCodeProperties = std::to_array' core/fxcrt/fx_unicode.cpp; then
+        apply_patch "$PATCHES/linux/unicode_tables.patch"
+      fi
     fi
     if [ "$BUILD_TYPE" == "static" ] || [ "$TARGET_CPU" == "mipsel" ] || [ "$TARGET_CPU" == "mips64el" ]; then
       apply_patch "$PATCHES/linux/build.patch" build

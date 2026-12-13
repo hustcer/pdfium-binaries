@@ -1,0 +1,25 @@
+diff --git a/core/fxcrt/fx_unicode.cpp b/core/fxcrt/fx_unicode.cpp
+--- a/core/fxcrt/fx_unicode.cpp
++++ b/core/fxcrt/fx_unicode.cpp
+@@ -11,2 +11,3 @@
+ #include <array>
++#include <span>
+ #include <optional>
+@@ -31,5 +32,6 @@ constexpr uint16_t kMirrorMax = (1 << kMirrorBitCount) - 1;
+    (static_cast<uint16_t>(BidiClass::bd) << kBidiClassBitPos)),
+-constexpr auto kTextLayoutCodeProperties = std::to_array<uint16_t>({
++constexpr uint16_t kTextLayoutData[] = {
+ #include "core/fxcrt/fx_ucddata.inc"  // NOLINT(build/include)
+-});
++};
++constexpr std::span kTextLayoutCodeProperties{kTextLayoutData};
+ #undef CHARPROP____
+@@ -62,5 +64,6 @@ constexpr uint16_t kCharTypeBitMask =
+    (static_cast<uint16_t>(BreakProperty::bt) << kBreakTypeBitPos)),
+-constexpr auto kExtendedTextLayoutCodeProperties = std::to_array<uint16_t>({
++constexpr uint16_t kExtendedTextLayoutData[] = {
+ #include "core/fxcrt/fx_ucddata.inc"  // NOLINT(build/include)
+-});
++};
++constexpr std::span kExtendedTextLayoutCodeProperties{kExtendedTextLayoutData};
+ #undef CHARPROP____
