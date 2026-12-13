@@ -1,0 +1,10 @@
+diff --git a/core/fxcrt/numerics/safe_conversions.h b/core/fxcrt/numerics/safe_conversions.h
+--- a/core/fxcrt/numerics/safe_conversions.h
++++ b/core/fxcrt/numerics/safe_conversions.h
+@@ -273,5 +273,5 @@ template <typename Dst, typename Src, typename SrcType = UnderlyingType<Src>>
+   requires(IsNumeric<Src> && IsNonBoolIntegral<SrcType> &&
+            IsNonBoolIntegral<Dst> && sizeof(Dst) == sizeof(SrcType))
+ constexpr Dst sign_cast(Src value) {
+-  return std::bit_cast<Dst>(static_cast<SrcType>(value));
++  return __builtin_bit_cast(Dst, static_cast<SrcType>(value));
+ }

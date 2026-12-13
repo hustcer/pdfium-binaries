@@ -45,6 +45,12 @@ case "$OS" in
     ;;
 
   linux)
+    # Bullseye's libstdc++ lacks std::bit_cast. Older PDFium branches
+    # predate sign_cast and don't need this Clang fallback.
+    if [ "$BUILD_TYPE" == "static" ] && [ "$TARGET_ENVIRONMENT" != "musl" ] &&
+       grep -q 'std::bit_cast<' core/fxcrt/numerics/safe_conversions.h; then
+      apply_patch "$PATCHES/linux/bit_cast.patch"
+    fi
     if [ "$BUILD_TYPE" == "static" ] || [ "$TARGET_CPU" == "mipsel" ] || [ "$TARGET_CPU" == "mips64el" ]; then
       apply_patch "$PATCHES/linux/build.patch" build
     fi
