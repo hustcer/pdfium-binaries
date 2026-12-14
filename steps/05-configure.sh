@@ -32,6 +32,16 @@ mkdir -p "$BUILD"
     # Object-level debug info dominates static archive size (mac: ~277 MB vs
     # ~25 MB code-only) and is discarded when consumers link the archive.
     echo "symbol_level = 0"
+    # Static archives are built for xdoc, which initializes PDFium via
+    # FPDF_InitLibrary() (leaving m_BrotliEnabled = false at runtime).
+    # Disabling Brotli avoids linking ~170 KiB of unreachable decoder code
+    # and its 121 KiB static dictionary into the final binary.
+    echo "pdf_enable_brotli = false"
+    if [ "$IS_DEBUG" != "true" ]; then
+      # Favor code size (-Oz/-Os) in release static archives while keeping
+      # SIMD/assembly hot paths (libjpeg-turbo, Highway, libyuv) intact.
+      echo "optimize_for_size = true"
+    fi
 
     # Released desktop archives must use the consumer platform's C++ ABI.
     # Chromium's private libc++ exposes std::__Cr symbols that downstream
@@ -58,7 +68,7 @@ mkdir -p "$BUILD"
     # compiled iostream objects are not part of the archive, so linking fails on
     # undefined std::__Cr::ios_base symbols as soon as pdfium's FDF code is
     # pulled in. Build against the system libc++ (std::__1) instead.
-    if [ "$OS" == "ios" ] || [ "$OS" == "mac" ]; then
+    if [ "$OS" == "ios" ]; then
       echo "use_custom_libcxx = false"
     fi
   fi
